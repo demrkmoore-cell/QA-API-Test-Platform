@@ -27,6 +27,9 @@ Python 3.11 · FastAPI · Pydantic · SQLAlchemy · PostgreSQL · Pytest · Requ
 - PostgreSQL-backed application data
 - Database structure and product data validation
 - Backend data verification to support API testing
+- A database constraint/transaction rollback test that confirms an invalid product rejected by PostgreSQL is not left persisted
+
+**Database test scope:** The rollback test verifies that a failed database constraint operation does not leave an invalid record behind. It does not test or claim that the application converts every unexpected database outage or connection failure into a friendly HTTP response.
 
 **Database:** `database/`
 
