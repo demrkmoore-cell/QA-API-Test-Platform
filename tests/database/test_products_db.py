@@ -79,3 +79,36 @@ def test_api_update_is_persisted_in_database(product_factory):
     assert product["name"] == updated_payload["name"]
     assert float(product["price"]) == updated_payload["price"]
     assert product["stock_quantity"] == updated_payload["stock_quantity"]
+
+
+def test_database_constraint_failure_rolls_back_transaction():
+    from sqlalchemy.exc import IntegrityError
+
+    product_name = "Database Constraint Rollback Test"
+
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text("""
+                    INSERT INTO products (name, description, price, stock_quantity)
+                    VALUES (:name, :description, :price, :stock_quantity)
+                """),
+                {
+                    "name": product_name,
+                    "description": "Must be rejected by the database",
+                    "price": 0,
+                    "stock_quantity": 1,
+                },
+            )
+    except IntegrityError:
+        pass
+    else:
+        raise AssertionError("Database accepted a product with a zero price")
+
+    with engine.connect() as connection:
+        persisted = connection.execute(
+            text("SELECT id FROM products WHERE name = :name"),
+            {"name": product_name},
+        ).first()
+
+    assert persisted is None
