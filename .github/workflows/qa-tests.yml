@@ -52,11 +52,17 @@ jobs:
         run: |
           uvicorn app.main:app --host 127.0.0.1 --port 8000 > app.log 2>&1 &
           for i in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:8000/health; then
-              break
+            if curl --fail --silent --show-error http://127.0.0.1:8000/health; then
+              echo "Application health check passed."
+              exit 0
             fi
             sleep 1
           done
+
+          echo "::error::Application did not become healthy within 30 seconds."
+          echo "Application startup log:"
+          cat app.log
+          exit 1
 
       - name: Run API and database tests
         run: pytest tests -v
