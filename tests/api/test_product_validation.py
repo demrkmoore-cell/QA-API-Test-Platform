@@ -89,7 +89,7 @@ def test_create_product_accepts_maximum_name_length(product_factory):
 
     assert response.status_code == 201
     assert response.json()["name"] == payload["name"]
-    assert response.json()["price"] == "99999999.99"
+    assert response.json()["price"] == 99999999.99
 
 
 def test_create_product_rejects_name_over_maximum_length():
